@@ -1,0 +1,1595 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>شب‌خوان — نسخه آفلاین مطالعه</title>
+<style>
+  :root {
+    --canvas: #0e1117;
+    --surface: #151a23;
+    --raised: #1c2330;
+    --hairline: #252c38;
+    --ink: #e6edf3;
+    --muted: #8b95a5;
+    --lamp: #d99b4e;
+    --lamp-hover: #e5ad63;
+    --rest: #5ba8a0;
+    --goal: #65a375;
+    --danger: #c96b6b;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--canvas);
+    color: var(--ink);
+    font-family: "Vazirmatn", "IRANSans", system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+    color-scheme: dark;
+    letter-spacing: 0.005em;
+  }
+  button, input, select { font-family: inherit; }
+  .mono {
+    font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+  .hidden { display: none !important; }
+  header {
+    position: sticky; top: 0; z-index: 30;
+    border-bottom: 1px solid var(--hairline);
+    background: rgba(14, 17, 23, 0.96);
+    backdrop-filter: blur(8px);
+  }
+  .header-inner {
+    max-width: 1152px; margin: 0 auto; padding: 14px 20px;
+    display: flex; align-items: center; justify-content: space-between; gap: 20px;
+  }
+  .brand {
+    background: none; border: none; color: var(--ink); font-size: 1.12rem; font-weight: 700;
+    cursor: pointer; white-space: nowrap; padding: 0;
+  }
+  .desktop-nav { display: flex; align-items: center; gap: 26px; }
+  .mobile-nav {
+    display: none; border-top: 1px solid #1d2430;
+    align-items: center; justify-content: space-around; padding: 4px 8px;
+  }
+  .nav-btn {
+    background: none; border: none; border-bottom: 2px solid transparent;
+    color: var(--muted); font-size: 0.88rem; font-weight: 500;
+    padding: 6px 4px; cursor: pointer; white-space: nowrap;
+    transition: color 150ms, border-color 150ms;
+  }
+  .nav-btn:hover { color: var(--ink); }
+  .nav-btn.active { color: var(--ink); border-bottom-color: var(--lamp); }
+  main { max-width: 1152px; margin: 0 auto; padding: 28px 20px 64px; }
+  .grid-timer { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 22px; align-items: start; }
+  .grid-2 { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 22px; align-items: start; }
+  .grid-equal { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; align-items: start; }
+  .panel {
+    background: var(--surface); border: 1px solid var(--hairline);
+    border-radius: 16px; padding: 24px;
+  }
+  .stack { display: flex; flex-direction: column; gap: 18px; }
+  .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .row-between { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    border: 1px solid var(--hairline); background: var(--surface); color: var(--ink);
+    min-height: 40px; padding: 8px 16px; border-radius: 11px; font-size: 0.85rem; font-weight: 500;
+    cursor: pointer; white-space: nowrap; transition: background 150ms, border-color 150ms, color 150ms;
+  }
+  .btn:hover { background: var(--raised); border-color: #364052; }
+  .btn:disabled { opacity: 0.42; cursor: not-allowed; }
+  .btn-primary { background: var(--lamp); color: #140f06; border-color: var(--lamp); font-weight: 600; }
+  .btn-primary:hover { background: var(--lamp-hover); border-color: var(--lamp-hover); }
+  .btn-rest { background: var(--rest); color: #071413; border-color: var(--rest); font-weight: 600; }
+  .btn-ghost { background: transparent; color: var(--muted); }
+  .btn-ghost:hover { color: var(--ink); background: transparent; border-color: #364052; }
+  .btn-danger { color: #e49797; border-color: #4a2a2a; background: transparent; }
+  .btn-danger:hover { background: rgba(201,107,107,0.14); border-color: var(--danger); }
+  .btn-sm { min-height: 34px; padding: 5px 11px; font-size: 0.78rem; border-radius: 8px; }
+  .segmented {
+    display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px;
+    background: var(--canvas); border: 1px solid var(--hairline); border-radius: 11px;
+  }
+  .seg-btn {
+    border: none; background: transparent; color: var(--muted);
+    min-height: 36px; padding: 6px 15px; border-radius: 8px;
+    font-size: 0.84rem; font-weight: 500; cursor: pointer; white-space: nowrap;
+  }
+  .seg-btn:hover { color: var(--ink); }
+  .seg-btn.active { background: var(--raised); color: var(--ink); }
+  .duration-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    width: 100%; max-width: 600px; padding: 10px 14px;
+    background: rgba(14, 17, 23, 0.72); border: 1px solid #222936; border-radius: 12px;
+  }
+  .dur-btn {
+    min-height: 34px; padding: 4px 10px; border-radius: 8px;
+    border: 1px solid var(--hairline); background: transparent; color: var(--muted);
+    font-size: 0.78rem; font-weight: 500; cursor: pointer; white-space: nowrap;
+  }
+  .dur-btn:hover { color: var(--ink); border-color: #3a4558; }
+  .dur-btn.active { color: var(--ink); background: var(--raised); border-color: var(--lamp); }
+  .subject-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 660px; }
+  .subj-btn {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 40px;
+    background: transparent; border: 1px solid var(--hairline); color: var(--muted);
+    padding: 7px 14px; border-radius: 9px; font-size: 0.85rem; cursor: pointer; white-space: nowrap;
+  }
+  .subj-btn:hover { color: var(--ink); border-color: #3a4558; }
+  .subj-btn.active { color: var(--ink); background: var(--raised); border-color: var(--lamp); }
+  .subj-add-btn {
+    border-style: dashed; border-color: #364152; color: var(--lamp); font-size: 0.8rem;
+  }
+  .swatch { width: 9px; height: 9px; border-radius: 999px; display: inline-block; flex-shrink: 0; }
+  .color-dot {
+    width: 24px; height: 24px; border-radius: 999px; border: 2px solid transparent;
+    cursor: pointer; padding: 0;
+  }
+  .color-dot.selected { border-color: var(--ink); transform: scale(1.1); }
+  .quick-add-box {
+    width: 100%; max-width: 440px; background: var(--canvas);
+    border: 1px solid var(--hairline); border-radius: 12px; padding: 12px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .timer-stage { display: flex; flex-direction: column; align-items: center; gap: 20px; }
+  .ring-wrap { position: relative; width: 290px; height: 290px; display: grid; place-items: center; }
+  .ring-wrap svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+  .clock-center { text-align: center; z-index: 1; padding: 0 16px; }
+  .clock-label { font-size: 0.78rem; color: var(--muted); }
+  .clock-digits { font-size: 3.2rem; font-weight: 600; letter-spacing: -0.02em; line-height: 1.05; margin-top: 8px; direction: ltr; }
+  .clock-sub { font-size: 0.76rem; color: var(--muted); margin-top: 10px; }
+  .controls-wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; width: 100%; }
+  .input, .select {
+    background: var(--canvas); border: 1px solid var(--hairline); color: var(--ink);
+    min-height: 40px; padding: 8px 12px; border-radius: 10px; font-size: 0.88rem; outline: none;
+  }
+  .input:focus, .select:focus { border-color: var(--lamp); }
+  .slider {
+    -webkit-appearance: none; appearance: none; height: 4px; border-radius: 999px;
+    background: var(--hairline); cursor: pointer;
+  }
+  .slider::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 14px; height: 14px; border-radius: 999px;
+    background: var(--lamp); border: 2px solid var(--canvas);
+  }
+  .sound-bar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
+    border-top: 1px solid var(--hairline); margin-top: 26px; padding-top: 20px;
+  }
+  .sound-grid { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; background: var(--canvas); border: 1px solid var(--hairline); border-radius: 10px; }
+  .bar-track { height: 7px; background: var(--raised); border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 999px; transition: width 250ms; }
+  .muted { color: var(--muted); font-size: 0.8rem; }
+  .kpi-strip {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+    background: var(--surface); border: 1px solid var(--hairline); border-radius: 16px;
+    margin-bottom: 22px; overflow: hidden;
+  }
+  .kpi { padding: 20px; border-left: 1px solid var(--hairline); }
+  .kpi:last-child { border-left: none; }
+  .kpi-label { font-size: 0.78rem; color: var(--muted); }
+  .kpi-val { font-size: 1.3rem; font-weight: 600; margin-top: 8px; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.86rem; min-width: 580px; }
+  th { text-align: right; color: var(--muted); font-weight: 500; font-size: 0.76rem; padding: 10px 8px; border-bottom: 1px solid var(--hairline); }
+  td { padding: 12px 8px; border-bottom: 1px solid #1d2430; }
+  tr:last-child td { border-bottom: none; }
+  .desktop-table { overflow-x: auto; display: block; margin-top: 14px; }
+  .mobile-cards { display: none; margin-top: 12px; }
+  .session-card { padding: 13px 0; border-bottom: 1px solid #1d2430; display: flex; flex-direction: column; gap: 6px; }
+  .session-card:last-child { border-bottom: none; }
+  .setting-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    padding: 12px 0; border-bottom: 1px solid #1d2430;
+  }
+  .setting-row:last-child { border-bottom: none; }
+  .manual-form {
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px;
+    align-items: end; padding: 16px 0; margin-top: 14px; border-block: 1px solid var(--hairline);
+  }
+  .field-label { display: block; font-size: 0.74rem; color: var(--muted); margin-bottom: 5px; }
+  .focus-overlay {
+    position: fixed; inset: 0; z-index: 50; background: var(--canvas);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; padding: 24px;
+  }
+  .focus-overlay .ring-wrap { width: 340px; height: 340px; }
+  .focus-overlay .clock-digits { font-size: 4rem; }
+  .toast {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+    max-width: 90vw; text-align: center;
+    background: var(--raised); border: 1px solid var(--lamp); color: var(--ink);
+    padding: 10px 18px; border-radius: 11px; font-size: 0.85rem; z-index: 70;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.45);
+  }
+  .divider { border-top: 1px solid var(--hairline); padding-top: 16px; margin-top: 16px; }
+  .recent-item { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; padding: 11px 0; border-bottom: 1px solid #1d2430; }
+  .recent-item:last-child { border-bottom: none; padding-bottom: 0; }
+  .recent-item:first-child { padding-top: 0; }
+  @media (max-width: 900px) {
+    .grid-timer, .grid-2, .grid-equal { grid-template-columns: 1fr; }
+    .manual-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 640px) {
+    .desktop-nav { display: none; }
+    .mobile-nav { display: flex; }
+    .header-inner { padding: 12px 16px; gap: 12px; }
+    main { padding: 18px 14px 56px; }
+    .panel { padding: 18px 14px; }
+    .ring-wrap { width: 236px; height: 236px; }
+    .clock-digits { font-size: 2.65rem; }
+    .duration-bar { justify-content: center; }
+    .controls-wrap .btn-main { width: 100%; min-height: 48px; }
+    .sound-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
+    .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .kpi { border-bottom: 1px solid var(--hairline); }
+    .kpi:nth-child(even) { border-left: none; }
+    .kpi:nth-last-child(-n+2) { border-bottom: none; }
+    .desktop-table { display: none; }
+    .mobile-cards { display: block; }
+    .manual-form { grid-template-columns: 1fr; }
+    .focus-overlay .ring-wrap { width: 270px; height: 270px; }
+    .focus-overlay .clock-digits { font-size: 3rem; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <button type="button" id="brand-btn" class="brand">شب‌خوان</button>
+    <nav class="desktop-nav">
+      <button type="button" class="nav-btn active" data-tab="timer">مطالعه</button>
+      <button type="button" class="nav-btn" data-tab="report">گزارش هفتگی</button>
+      <button type="button" class="nav-btn" data-tab="settings">درس‌ها و تنظیمات</button>
+    </nav>
+    <button type="button" id="btn-export-top" class="btn btn-primary btn-sm">دانلود آفلاین</button>
+  </div>
+  <nav class="mobile-nav">
+    <button type="button" class="nav-btn active" data-tab="timer">مطالعه</button>
+    <button type="button" class="nav-btn" data-tab="report">گزارش هفتگی</button>
+    <button type="button" class="nav-btn" data-tab="settings">درس‌ها و تنظیمات</button>
+  </nav>
+</header>
+
+<main>
+  <div id="view-timer" class="grid-timer">
+    <section class="panel">
+      <div class="timer-stage">
+        <div class="segmented">
+          <button type="button" class="seg-btn active" data-mode="stopwatch">کرنومتر آزاد</button>
+          <button type="button" class="seg-btn" data-mode="pomodoro">تایمر / پومودورو</button>
+        </div>
+
+        <div id="pomo-phases" class="segmented hidden">
+          <button type="button" class="seg-btn active" data-phase="focus">تمرکز</button>
+          <button type="button" class="seg-btn" data-phase="shortBreak">استراحت کوتاه</button>
+          <button type="button" class="seg-btn" data-phase="longBreak">استراحت بلند</button>
+        </div>
+
+        <div class="duration-bar">
+          <div class="row" style="gap: 6px;">
+            <span class="muted">مدت مطالعه:</span>
+            <button type="button" class="dur-btn" data-mins="25">25 دقیقه</button>
+            <button type="button" class="dur-btn" data-mins="40">40 دقیقه</button>
+            <button type="button" class="dur-btn" data-mins="45">45 دقیقه</button>
+            <button type="button" class="dur-btn" data-mins="60">۱ ساعت</button>
+            <button type="button" class="dur-btn" data-mins="90">90 دقیقه</button>
+          </div>
+          <form id="custom-dur-form" class="row" style="gap: 6px;">
+            <input type="number" inputmode="numeric" id="custom-min-input" class="input mono" min="1" max="240" value="25" style="width: 64px; min-height: 34px; padding: 4px 6px; text-align: center; font-size: 0.8rem;" />
+            <span class="muted">دقیقه</span>
+            <button type="submit" class="btn btn-sm">تنظیم</button>
+          </form>
+        </div>
+
+        <div id="subject-picker" class="subject-row"></div>
+
+        <form id="quick-add-form" class="quick-add-box hidden">
+          <div class="row" style="flex-wrap: nowrap;">
+            <input type="text" id="quick-add-name" class="input" maxlength="48" placeholder="نام درس جدید (مثلاً شیمی)..." style="flex: 1; min-width: 0;" />
+            <button type="submit" class="btn btn-primary btn-sm" style="min-height: 40px;">ذخیره</button>
+          </div>
+          <div class="row" style="gap: 8px;">
+            <span class="muted">رنگ درس:</span>
+            <div id="quick-add-colors" class="row" style="gap: 7px;"></div>
+          </div>
+        </form>
+
+        <div class="ring-wrap">
+          <svg viewBox="0 0 260 260">
+            <circle cx="130" cy="130" r="118" fill="none" stroke="#1c2330" stroke-width="5"></circle>
+            <circle id="ring-progress" cx="130" cy="130" r="118" fill="none" stroke="#d99b4e" stroke-width="5" stroke-linecap="round" stroke-dasharray="741.416" stroke-dashoffset="741.416"></circle>
+          </svg>
+          <div class="clock-center">
+            <div id="clock-label" class="clock-label">کرنومتر آزاد</div>
+            <div id="clock-digits" class="clock-digits mono">00:00</div>
+            <div id="clock-sub" class="clock-sub">آماده شروع مطالعه</div>
+          </div>
+        </div>
+
+        <div class="controls-wrap">
+          <button type="button" id="btn-toggle" class="btn btn-primary btn-main" style="min-width: 140px;">شروع</button>
+          <button type="button" id="btn-save" class="btn" disabled>ثبت جلسه</button>
+          <button type="button" id="btn-reset" class="btn btn-ghost">بازنشانی</button>
+          <button type="button" id="btn-skip" class="btn btn-ghost hidden">مرحله بعد</button>
+          <button type="button" id="btn-fs" class="btn btn-ghost">تمام‌صفحه</button>
+        </div>
+
+        <input type="text" id="session-note" class="input" maxlength="200" style="width: 100%; max-width: 440px;" placeholder="یادداشت کوتاه برای این جلسه (مثلاً فصل ۳ یا ۵۰ تست)..." />
+      </div>
+
+      <div class="sound-bar">
+        <div class="row" style="gap: 10px;">
+          <span class="muted">صدای محیط</span>
+          <div class="sound-grid">
+            <button type="button" class="seg-btn active" data-sound="off">خاموش</button>
+            <button type="button" class="seg-btn" data-sound="rain">باران نرم</button>
+            <button type="button" class="seg-btn" data-sound="brown">نویز قهوه‌ای</button>
+            <button type="button" class="seg-btn" data-sound="breeze">نسیم شبانه</button>
+          </div>
+        </div>
+        <div class="row" style="gap: 10px;">
+          <span class="muted">بلندی</span>
+          <input type="range" id="sound-vol" class="slider" min="0" max="1" step="0.01" value="0.45" style="width: 112px;" />
+          <button type="button" id="btn-test-chime" class="btn btn-sm">تست زنگ</button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="stack">
+      <div class="panel">
+        <div class="row-between">
+          <strong style="font-size: 0.9rem;">پیشرفت هدف امروز</strong>
+          <span id="side-goal-pct" class="mono" style="font-size: 0.9rem; font-weight: 600;">0%</span>
+        </div>
+        <div class="bar-track" style="margin-top: 14px;">
+          <div id="side-goal-bar" class="bar-fill" style="width: 0%; background: var(--lamp);"></div>
+        </div>
+        <div class="row-between muted" style="margin-top: 10px;">
+          <span id="side-goal-done"></span>
+          <span id="side-goal-target"></span>
+        </div>
+        <p id="side-goal-msg" class="muted" style="margin: 8px 0 0; color: #a3aebe;"></p>
+        <div id="side-today-subjects" class="divider hidden"></div>
+      </div>
+
+      <div class="panel">
+        <div class="row-between" style="margin-bottom: 14px;">
+          <strong style="font-size: 0.9rem;">آخرین جلسات</strong>
+          <button type="button" id="side-go-report" class="nav-btn" style="color: var(--lamp); font-size: 0.78rem; padding: 0;">گزارش کامل</button>
+        </div>
+        <div id="side-recent"></div>
+      </div>
+    </aside>
+  </div>
+
+  <div id="view-report" class="hidden">
+    <div id="report-kpis" class="kpi-strip"></div>
+    <div class="grid-2">
+      <section class="panel">
+        <div class="row-between" style="margin-bottom: 16px;">
+          <div>
+            <h2 style="margin: 0; font-size: 1rem;">نمودار مطالعه ۷ روز اخیر</h2>
+            <p id="chart-hover-info" class="muted" style="margin: 4px 0 0;">برای دیدن جزئیات هر روز، روی ستون آن برو یا بزن.</p>
+          </div>
+          <select id="report-filter" class="select"></select>
+        </div>
+        <div id="weekly-chart"></div>
+      </section>
+      <section class="panel">
+        <h2 style="margin: 0 0 6px; font-size: 1rem;">سهم هر درس</h2>
+        <p class="muted" style="margin: 0 0 18px;">بر اساس مجموع ۷ روز اخیر</p>
+        <div id="subject-breakdown" class="stack" style="gap: 14px;"></div>
+      </section>
+    </div>
+
+    <section class="panel" style="margin-top: 22px;">
+      <div class="row-between">
+        <div>
+          <h2 style="margin: 0; font-size: 1rem;">تاریخچه جلسات</h2>
+          <span id="history-count" class="muted"></span>
+        </div>
+        <button type="button" id="btn-toggle-manual" class="btn btn-sm">+ افزودن دستی جلسه</button>
+      </div>
+      <form id="manual-form" class="manual-form hidden">
+        <div><label class="field-label">درس</label><select id="man-subject" class="select" style="width: 100%;"></select></div>
+        <div><label class="field-label">مدت (دقیقه)</label><input type="number" id="man-minutes" class="input mono" min="1" max="720" value="30" style="width: 100%;" /></div>
+        <div><label class="field-label">تاریخ</label><input type="date" id="man-date" class="input mono" style="width: 100%;" /></div>
+        <div><label class="field-label">حالت</label><select id="man-mode" class="select" style="width: 100%;"><option value="stopwatch">کرنومتر</option><option value="pomodoro">تایمر</option></select></div>
+        <div><label class="field-label">یادداشت</label><div class="row" style="flex-wrap: nowrap;"><input type="text" id="man-note" class="input" placeholder="مبحث..." style="flex: 1; min-width: 0;" /><button type="submit" class="btn btn-primary btn-sm" style="min-height: 40px;">ثبت</button></div></div>
+      </form>
+      <div id="history-mobile" class="mobile-cards"></div>
+      <div class="desktop-table">
+        <table>
+          <thead><tr><th>تاریخ و ساعت</th><th>درس</th><th>حالت</th><th>مدت</th><th>یادداشت</th><th></th></tr></thead>
+          <tbody id="history-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <div id="view-settings" class="hidden grid-equal">
+    <section class="panel">
+      <h2 style="margin: 0; font-size: 1rem;">مدیریت درس‌ها</h2>
+      <p class="muted" style="margin: 6px 0 16px;">درس‌هایت را اضافه، ویرایش یا حذف کن.</p>
+      <form id="settings-add-subj-form" class="stack" style="gap: 10px; padding-bottom: 16px; border-bottom: 1px solid var(--hairline);">
+        <div class="row" style="flex-wrap: nowrap;">
+          <input type="text" id="settings-add-subj-name" class="input" maxlength="48" placeholder="نام درس جدید (مثلاً شیمی)..." style="flex: 1; min-width: 0;" />
+          <button type="submit" class="btn btn-primary">افزودن</button>
+        </div>
+        <div class="row" style="gap: 8px;">
+          <span class="muted">رنگ:</span>
+          <div id="settings-add-colors" class="row" style="gap: 7px;"></div>
+        </div>
+      </form>
+      <div id="settings-subjects-list" style="margin-top: 8px;"></div>
+    </section>
+
+    <div class="stack">
+      <section class="panel">
+        <h2 style="margin: 0 0 14px; font-size: 1rem;">هدف روزانه و زمان‌بندی تایمر</h2>
+        <div class="row-between">
+          <span style="font-size: 0.88rem;">هدف مطالعه روزانه</span>
+          <span id="set-goal-val" class="mono" style="color: var(--lamp); font-weight: 600;"></span>
+        </div>
+        <input type="range" id="set-goal-range" class="slider" min="30" max="720" step="15" style="width: 100%; margin: 12px 0;" />
+        <div id="goal-presets" class="row" style="gap: 6px; padding-bottom: 16px; border-bottom: 1px solid #1d2430;"></div>
+
+        <div class="grid-equal" style="gap: 12px; margin-top: 16px;">
+          <div><label class="field-label">مدت تمرکز (دقیقه)</label><input type="number" id="set-focus" class="input mono" min="1" max="240" style="width: 100%;" /></div>
+          <div><label class="field-label">استراحت کوتاه</label><input type="number" id="set-short" class="input mono" min="1" max="60" style="width: 100%;" /></div>
+          <div><label class="field-label">استراحت بلند</label><input type="number" id="set-long" class="input mono" min="1" max="90" style="width: 100%;" /></div>
+          <div><label class="field-label">هر چند دوره</label><input type="number" id="set-interval" class="input mono" min="2" max="10" style="width: 100%;" /></div>
+        </div>
+        <div id="settings-dur-presets" class="row" style="gap: 6px; margin-top: 12px; padding-bottom: 14px; border-bottom: 1px solid #1d2430;"></div>
+
+        <div style="margin-top: 12px;">
+          <label class="setting-row" style="cursor: pointer;"><span>پخش زنگ ملایم در پایان تایم</span><input type="checkbox" id="set-chime" style="width: 17px; height: 17px; accent-color: var(--lamp);" /></label>
+          <label class="setting-row" style="cursor: pointer;"><span>شروع خودکار مرحله بعدی</span><input type="checkbox" id="set-autoswitch" style="width: 17px; height: 17px; accent-color: var(--lamp);" /></label>
+          <label class="setting-row" style="cursor: pointer;"><span>نمایش زمان در عنوان تب</span><input type="checkbox" id="set-tabtitle" style="width: 17px; height: 17px; accent-color: var(--lamp);" /></label>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2 style="margin: 0 0 6px; font-size: 1rem;">فایل آفلاین HTML و پشتیبان</h2>
+        <p id="backup-stats" class="muted" style="margin: 0 0 14px;"></p>
+        <div class="row">
+          <button type="button" id="btn-export-html-set" class="btn btn-primary">دانلود نسخه جدید HTML</button>
+          <button type="button" id="btn-export-json" class="btn">خروجی JSON</button>
+          <label class="btn" style="cursor: pointer;">بازیابی JSON<input type="file" id="input-import-json" accept="application/json,.json" hidden /></label>
+        </div>
+        <div class="row-between divider">
+          <span class="muted">پاک‌سازی کامل تاریخچه جلسات</span>
+          <div id="clear-area" class="row" style="gap: 6px;"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<div id="focus-overlay" class="focus-overlay hidden">
+  <div class="ring-wrap">
+    <svg viewBox="0 0 260 260">
+      <circle cx="130" cy="130" r="118" fill="none" stroke="#1c2330" stroke-width="5"></circle>
+      <circle id="fs-ring-progress" cx="130" cy="130" r="118" fill="none" stroke="#d99b4e" stroke-width="5" stroke-linecap="round" stroke-dasharray="741.416" stroke-dashoffset="741.416"></circle>
+    </svg>
+    <div class="clock-center">
+      <div id="fs-label" class="clock-label"></div>
+      <div id="fs-digits" class="clock-digits mono">00:00</div>
+    </div>
+  </div>
+  <div class="row">
+    <button type="button" id="fs-toggle" class="btn btn-primary btn-main" style="min-width: 140px;">شروع</button>
+    <button type="button" id="fs-reset" class="btn btn-ghost">بازنشانی</button>
+    <button type="button" id="fs-exit" class="btn">خروج از تمام‌صفحه</button>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script id="shabkhan-data" type="application/json">{"version":1,"subjects":[{"id":"subj-math","name":"ریاضی","color":"#D99B4E"},{"id":"subj-physics","name":"فیزیک","color":"#6A93B8"},{"id":"subj-english","name":"زبان انگلیسی","color":"#5BA8A0"},{"id":"subj-lit","name":"ادبیات و عمومی","color":"#9582B5"}],"sessions":[{"id":"sess-my4q7jes-vr1ur","subjectId":"subj-english","mode":"pomodoro","startedAt":"2026-12-26T18:01:26.004Z","endedAt":"2026-12-26T18:01:36.004Z","durationSeconds":10}],"settings":{"focusMinutes":25,"shortBreakMinutes":5,"longBreakMinutes":15,"longBreakInterval":4,"dailyGoalMinutes":240,"ambientSound":"off","ambientVolume":1,"chimeEnabled":true,"autoSwitchPhase":false,"updateTabTitle":true},"exportedAt":"2026-12-26T18:02:40.996Z"}</script>
+<script>
+(function() {
+  var DATA_START = '<script id="shabkhan-data" type="application/json">';
+  var DATA_END = '</' + 'script>';
+  var PRISTINE_DOC = '<!doctype html>' + String.fromCharCode(10) + document.documentElement.outerHTML;
+  var STORAGE_KEY = 'shabkhan_offline_v2';
+  var PALETTE = ['#D99B4E', '#5BA8A0', '#6A93B8', '#6E9F77', '#9582B5', '#B8846F', '#8B95A5'];
+  var QUICK_DURS = [25, 40, 45, 60, 90];
+  var GOAL_PRESETS = [120, 180, 240, 360, 480];
+  var SOUNDS = [
+    { id: 'off', label: 'خاموش' },
+    { id: 'rain', label: 'باران نرم' },
+    { id: 'brown', label: 'نویز قهوه‌ای' },
+    { id: 'breeze', label: 'نسیم شبانه' }
+  ];
+
+  var embeddedEl = document.getElementById('shabkhan-data');
+  var embedded = {};
+  try { embedded = JSON.parse(embeddedEl ? embeddedEl.textContent : '{}'); } catch (e) { embedded = {}; }
+
+  var defaultSettings = {
+    focusMinutes: 25,
+    shortBreakMinutes: 5,
+    longBreakMinutes: 15,
+    longBreakInterval: 4,
+    dailyGoalMinutes: 240,
+    ambientSound: 'off',
+    ambientVolume: 0.45,
+    chimeEnabled: true,
+    autoSwitchPhase: false,
+    updateTabTitle: true
+  };
+
+  function clamp(v, min, max, fb) {
+    var n = Number(v);
+    if (!isFinite(n)) return fb;
+    return Math.min(max, Math.max(min, n));
+  }
+
+  function normSettings(raw) {
+    var s = raw && typeof raw === 'object' ? raw : {};
+    return {
+      focusMinutes: Math.round(clamp(s.focusMinutes, 1, 240, 25)),
+      shortBreakMinutes: Math.round(clamp(s.shortBreakMinutes, 1, 60, 5)),
+      longBreakMinutes: Math.round(clamp(s.longBreakMinutes, 1, 90, 15)),
+      longBreakInterval: Math.round(clamp(s.longBreakInterval, 2, 10, 4)),
+      dailyGoalMinutes: Math.round(clamp(s.dailyGoalMinutes, 15, 960, 240)),
+      ambientSound: (s.ambientSound === 'rain' || s.ambientSound === 'brown' || s.ambientSound === 'breeze') ? s.ambientSound : 'off',
+      ambientVolume: clamp(s.ambientVolume, 0, 1, 0.45),
+      chimeEnabled: s.chimeEnabled !== false,
+      autoSwitchPhase: Boolean(s.autoSwitchPhase),
+      updateTabTitle: s.updateTabTitle !== false
+    };
+  }
+
+  function loadInitialState() {
+    var embedTs = Date.parse(embedded.exportedAt || '') || 0;
+    try {
+      var saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        var p = JSON.parse(saved);
+        if (p && Array.isArray(p.subjects) && Array.isArray(p.sessions)) {
+          var savedTs = Date.parse(p.updatedAt || p.exportedAt || '') || 0;
+          if (savedTs >= embedTs) {
+            return {
+              version: 1,
+              subjects: p.subjects.length ? p.subjects : (embedded.subjects || []),
+              sessions: p.sessions,
+              settings: normSettings(p.settings),
+              exportedAt: p.exportedAt || embedded.exportedAt || new Date().toISOString(),
+              updatedAt: p.updatedAt || new Date().toISOString()
+            };
+          }
+        }
+      }
+    } catch (e) {}
+    return {
+      version: 1,
+      subjects: (Array.isArray(embedded.subjects) && embedded.subjects.length) ? embedded.subjects : [{ id: 'subj-general', name: 'عمومی', color: '#D99B4E' }],
+      sessions: Array.isArray(embedded.sessions) ? embedded.sessions : [],
+      settings: normSettings(embedded.settings),
+      exportedAt: embedded.exportedAt || new Date().toISOString(),
+      updatedAt: new Date().toISOString()
+    };
+  }
+
+  var state = loadInitialState();
+  var activeTab = 'timer';
+  var mode = 'stopwatch';
+  var phase = 'focus';
+  var activeSubjectId = (state.subjects[0] && state.subjects[0].id) || '';
+  var running = false;
+  var elapsedBaseMs = 0;
+  var startTs = 0;
+  var tickHandle = null;
+  var filterSubject = 'all';
+  var hoveredDayKey = null;
+  var quickAddOpen = false;
+  var quickAddColor = '#5BA8A0';
+  var settingsNewColor = '#D99B4E';
+  var editingSubjId = null;
+  var editingSubjColor = '#D99B4E';
+  var confirmDelSubjId = null;
+  var confirmDelSessId = null;
+  var confirmClearAll = false;
+  var showManualForm = false;
+  var isFullscreen = false;
+  var toastTimer = null;
+  var activeSound = 'off';
+
+  function persist() {
+    state.updatedAt = new Date().toISOString();
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  function showToast(msg) {
+    var el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.remove('hidden');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function() { el.classList.add('hidden'); }, 3200);
+  }
+
+  function makeId(prefix) {
+    return prefix + '-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7);
+  }
+
+  function dateKey(input) {
+    var d = input ? new Date(input) : new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+
+  function fmtClock(sec) {
+    var s = Math.max(0, Math.floor(sec));
+    var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60;
+    return (h > 0 ? String(h).padStart(2, '0') + ':' : '') + String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
+  }
+
+  function fmtDur(sec) {
+    var s = Math.max(0, Math.round(sec)), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60);
+    if (h > 0 && m > 0) return h + ' ساعت و ' + m + ' دقیقه';
+    if (h > 0) return h + ' ساعت';
+    if (m > 0) return m + ' دقیقه';
+    return s + ' ثانیه';
+  }
+
+  function fmtCompact(sec) {
+    var s = Math.max(0, Math.round(sec)), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60);
+    if (h > 0) return h + 'س ' + String(m).padStart(2, '0') + 'د';
+    return m + 'د';
+  }
+
+  function fmtSessionDate(iso) {
+    var d = new Date(iso);
+    var tf = new Intl.DateTimeFormat('fa-IR', { hour: '2-digit', minute: '2-digit' });
+    if (dateKey(d) === dateKey(new Date())) return 'امروز · ' + tf.format(d);
+    var df = new Intl.DateTimeFormat('fa-IR', { month: 'short', day: 'numeric' });
+    return df.format(d) + ' · ' + tf.format(d);
+  }
+
+  function getSubj(id) {
+    for (var i = 0; i < state.subjects.length; i++) {
+      if (state.subjects[i].id === id) return state.subjects[i];
+    }
+    return { id: id, name: 'عمومی', color: '#8B95A5' };
+  }
+
+  // ---- Web Audio Engine (mirrors app audio engine) ----
+  var audioCtx = null, ambSource = null, ambGain = null, ambLfo = null;
+
+  function ensureAudio() {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    if (!audioCtx) audioCtx = new AC();
+    if (audioCtx.state === 'suspended') {
+      try { audioCtx.resume(); } catch (e) {}
+    }
+    return audioCtx;
+  }
+
+  function stopAmbient() {
+    if (ambSource) { try { ambSource.stop(); ambSource.disconnect(); } catch (e) {} ambSource = null; }
+    if (ambLfo) { try { ambLfo.stop(); ambLfo.disconnect(); } catch (e) {} ambLfo = null; }
+    if (ambGain) { try { ambGain.disconnect(); } catch (e) {} ambGain = null; }
+    activeSound = 'off';
+  }
+
+  function scaledVol(sound, vol) {
+    if (sound === 'brown') return vol * 0.48;
+    if (sound === 'rain') return vol * 0.55;
+    return vol * 0.65;
+  }
+
+  function setAmbient(sound) {
+    var vol = state.settings.ambientVolume;
+    if (sound === 'off') { stopAmbient(); return; }
+    var ctx = ensureAudio();
+    if (!ctx) { showToast('مرورگر از پخش صدای آفلاین پشتیبانی نمی‌کند.'); return; }
+    if (activeSound === sound && ambGain) {
+      ambGain.gain.setTargetAtTime(scaledVol(sound, vol), ctx.currentTime, 0.08);
+      return;
+    }
+    stopAmbient();
+    var len = ctx.sampleRate * 4;
+    var buf = ctx.createBuffer(2, len, ctx.sampleRate);
+    for (var ch = 0; ch < 2; ch++) {
+      var data = buf.getChannelData(ch);
+      if (sound === 'brown') {
+        var last = 0;
+        for (var i = 0; i < len; i++) {
+          var w = Math.random() * 2 - 1;
+          last = (last + 0.02 * w) / 1.02;
+          data[i] = last * 3.1;
+        }
+      } else {
+        var b0=0, b1=0, b2=0, b3=0, b4=0, b5=0, b6=0;
+        for (var j = 0; j < len; j++) {
+          var wh = Math.random() * 2 - 1;
+          b0 = 0.99886*b0 + wh*0.0555179;
+          b1 = 0.99332*b1 + wh*0.0750759;
+          b2 = 0.96900*b2 + wh*0.1538520;
+          b3 = 0.86650*b3 + wh*0.3104856;
+          b4 = 0.55000*b4 + wh*0.5329522;
+          b5 = -0.7616*b5 - wh*0.0168980;
+          data[j] = (b0+b1+b2+b3+b4+b5+b6+wh*0.5362) * 0.05;
+          b6 = wh * 0.115926;
+        }
+      }
+    }
+    var src = ctx.createBufferSource();
+    src.buffer = buf;
+    src.loop = true;
+    var gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+    if (sound === 'rain') {
+      var lowF = ctx.createBiquadFilter(); lowF.type = 'lowpass'; lowF.frequency.value = 1850;
+      var highF = ctx.createBiquadFilter(); highF.type = 'highpass'; highF.frequency.value = 280;
+      src.connect(highF); highF.connect(lowF); lowF.connect(gain);
+    } else if (sound === 'brown') {
+      var bf = ctx.createBiquadFilter(); bf.type = 'lowpass'; bf.frequency.value = 460;
+      src.connect(bf); bf.connect(gain);
+    } else {
+      var wf = ctx.createBiquadFilter(); wf.type = 'lowpass'; wf.frequency.value = 520; wf.Q.value = 1.6;
+      var lfo = ctx.createOscillator(); lfo.type = 'sine'; lfo.frequency.value = 0.14;
+      var lg = ctx.createGain(); lg.gain.value = 260;
+      lfo.connect(lg); lg.connect(wf.frequency); lfo.start(); ambLfo = lfo;
+      src.connect(wf); wf.connect(gain);
+    }
+    gain.connect(ctx.destination);
+    gain.gain.setTargetAtTime(scaledVol(sound, vol), ctx.currentTime, 0.25);
+    src.start();
+    ambSource = src; ambGain = gain; activeSound = sound;
+  }
+
+  function playChime() {
+    var ctx = ensureAudio();
+    if (!ctx) return;
+    var now = ctx.currentTime;
+    var v = clamp(state.settings.ambientVolume, 0.08, 1, 0.55) * 0.28;
+    var notes = [523.25, 659.25, 783.99];
+    notes.forEach(function(freq, idx) {
+      var s = now + idx * 0.16;
+      var osc = ctx.createOscillator();
+      var over = ctx.createOscillator();
+      var ng = ctx.createGain();
+      var og = ctx.createGain();
+      osc.type = 'sine'; osc.frequency.setValueAtTime(freq, s);
+      over.type = 'triangle'; over.frequency.setValueAtTime(freq * 2, s);
+      og.gain.setValueAtTime(0.08, s);
+      ng.gain.setValueAtTime(0.0001, s);
+      ng.gain.linearRampToValueAtTime(v, s + 0.03);
+      ng.gain.exponentialRampToValueAtTime(0.0001, s + 1.45);
+      osc.connect(ng); over.connect(og); og.connect(ng); ng.connect(ctx.destination);
+      osc.start(s); over.start(s); osc.stop(s + 1.55); over.stop(s + 1.55);
+    });
+  }
+
+  // ---- Timer Logic ----
+  function phaseTotalSec() {
+    if (phase === 'shortBreak') return state.settings.shortBreakMinutes * 60;
+    if (phase === 'longBreak') return state.settings.longBreakMinutes * 60;
+    return state.settings.focusMinutes * 60;
+  }
+  function elapsedMs() {
+    return running ? (elapsedBaseMs + (Date.now() - startTs)) : elapsedBaseMs;
+  }
+  function roundsToday() {
+    var tk = dateKey();
+    var count = 0;
+    for (var i = 0; i < state.sessions.length; i++) {
+      if (state.sessions[i].mode === 'pomodoro' && dateKey(state.sessions[i].endedAt) === tk) count++;
+    }
+    return count;
+  }
+
+  function addSession(sec, sessMode) {
+    var safe = Math.round(sec);
+    if (safe < 5) { showToast('برای ثبت جلسه، حداقل ۵ ثانیه زمان لازم است.'); return; }
+    var now = new Date();
+    var noteEl = document.getElementById('session-note');
+    var noteVal = noteEl ? noteEl.value.trim() : '';
+    state.sessions.unshift({
+      id: makeId('sess'),
+      subjectId: activeSubjectId || (state.subjects[0] && state.subjects[0].id) || 'subj-general',
+      mode: sessMode,
+      startedAt: new Date(now.getTime() - safe * 1000).toISOString(),
+      endedAt: now.toISOString(),
+      durationSeconds: safe,
+      note: noteVal || undefined
+    });
+    if (noteEl) noteEl.value = '';
+    persist();
+    showToast('جلسه ' + fmtDur(safe) + ' ذخیره شد.');
+    renderDailySidebar();
+    if (activeTab === 'report') renderReport();
+  }
+
+  function handleComplete() {
+    var rt = roundsToday();
+    if (phase === 'focus') {
+      addSession(phaseTotalSec(), 'pomodoro');
+      phase = ((rt + 1) % state.settings.longBreakInterval === 0) ? 'longBreak' : 'shortBreak';
+      showToast(phase === 'longBreak' ? 'تمرکز تمام شد! نوبت استراحت بلند.' : 'تمرکز تمام شد! نوبت استراحت کوتاه.');
+    } else {
+      phase = 'focus';
+      showToast('استراحت تمام شد؛ آماده تمرکز بعدی؟');
+    }
+    if (state.settings.chimeEnabled) playChime();
+    elapsedBaseMs = 0;
+    if (state.settings.autoSwitchPhase) {
+      startTs = Date.now();
+      running = true;
+    } else {
+      running = false;
+      if (tickHandle) { clearInterval(tickHandle); tickHandle = null; }
+    }
+    renderTimerControls();
+    renderClock();
+  }
+
+  function renderClock() {
+    var eSec = elapsedMs() / 1000;
+    var isBreak = mode === 'pomodoro' && phase !== 'focus';
+    var total = phaseTotalSec();
+    var shown = mode === 'stopwatch' ? eSec : Math.max(0, total - eSec);
+    var ratio = mode === 'stopwatch' ? ((eSec % 3600) / 3600) : (total > 0 ? Math.min(1, eSec / total) : 0);
+    var circ = 2 * Math.PI * 118;
+    var phaseText = phase === 'focus' ? 'تمرکز' : (phase === 'shortBreak' ? 'استراحت کوتاه' : 'استراحت بلند');
+    var subj = getSubj(activeSubjectId);
+    var labelStr = (mode === 'stopwatch' ? 'کرنومتر آزاد' : ('تایمر · ' + phaseText)) + ' · ' + subj.name;
+    var subStr = mode === 'pomodoro'
+      ? ('دوره امروز: ' + roundsToday() + ' از ' + state.settings.longBreakInterval)
+      : (running ? 'در حال ثبت زمان خالص مطالعه' : 'آماده شروع مطالعه');
+
+    var ring = document.getElementById('ring-progress');
+    var digits = document.getElementById('clock-digits');
+    var label = document.getElementById('clock-label');
+    var sub = document.getElementById('clock-sub');
+    var saveBtn = document.getElementById('btn-save');
+    var toggleBtn = document.getElementById('btn-toggle');
+    var canSave = eSec >= 5 && (mode === 'stopwatch' || phase === 'focus');
+
+    if (ring) {
+      ring.setAttribute('stroke-dashoffset', String(circ * (1 - ratio)));
+      ring.setAttribute('stroke', isBreak ? '#5BA8A0' : '#D99B4E');
+    }
+    if (digits) digits.textContent = fmtClock(shown);
+    if (label) label.textContent = labelStr;
+    if (sub) sub.textContent = subStr;
+    if (saveBtn) saveBtn.disabled = !canSave;
+    if (toggleBtn) {
+      toggleBtn.textContent = running ? 'توقف' : 'شروع';
+      toggleBtn.className = 'btn btn-main ' + (isBreak ? 'btn-rest' : 'btn-primary');
+    }
+
+    if (isFullscreen) {
+      var fr = document.getElementById('fs-ring-progress');
+      if (fr) {
+        fr.setAttribute('stroke-dashoffset', String(circ * (1 - ratio)));
+        fr.setAttribute('stroke', isBreak ? '#5BA8A0' : '#D99B4E');
+      }
+      document.getElementById('fs-digits').textContent = fmtClock(shown);
+      document.getElementById('fs-label').textContent = labelStr;
+      document.getElementById('fs-toggle').textContent = running ? 'توقف' : 'شروع';
+      document.getElementById('fs-toggle').className = 'btn btn-main ' + (isBreak ? 'btn-rest' : 'btn-primary');
+    }
+
+    if (running && state.settings.updateTabTitle) {
+      document.title = fmtClock(shown) + ' · ' + (isBreak ? 'استراحت' : 'مطالعه') + ' — شب‌خوان';
+    } else {
+      document.title = 'شب‌خوان — نسخه آفلاین مطالعه';
+    }
+
+    if (mode === 'pomodoro' && running && eSec >= total) {
+      handleComplete();
+    }
+  }
+
+  function renderTimerControls() {
+    document.querySelectorAll('[data-mode]').forEach(function(b) {
+      b.classList.toggle('active', b.getAttribute('data-mode') === mode);
+    });
+    document.getElementById('pomo-phases').classList.toggle('hidden', mode !== 'pomodoro');
+    document.getElementById('btn-skip').classList.toggle('hidden', mode !== 'pomodoro');
+    document.querySelectorAll('[data-phase]').forEach(function(b) {
+      b.classList.toggle('active', b.getAttribute('data-phase') === phase);
+    });
+    document.querySelectorAll('.dur-btn').forEach(function(b) {
+      var m = Number(b.getAttribute('data-mins'));
+      b.classList.toggle('active', mode === 'pomodoro' && phase === 'focus' && state.settings.focusMinutes === m);
+    });
+    var ci = document.getElementById('custom-min-input');
+    if (ci && document.activeElement !== ci) ci.value = String(state.settings.focusMinutes);
+
+    document.querySelectorAll('[data-sound]').forEach(function(b) {
+      b.classList.toggle('active', b.getAttribute('data-sound') === activeSound);
+    });
+  }
+
+  function renderSubjectPicker() {
+    var wrap = document.getElementById('subject-picker');
+    wrap.textContent = '';
+    state.subjects.forEach(function(s) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'subj-btn' + (s.id === activeSubjectId ? ' active' : '');
+      var sw = document.createElement('span');
+      sw.className = 'swatch'; sw.style.background = s.color;
+      btn.appendChild(sw);
+      btn.appendChild(document.createTextNode(s.name));
+      btn.onclick = function() { activeSubjectId = s.id; renderSubjectPicker(); renderClock(); };
+      wrap.appendChild(btn);
+    });
+    var addBtn = document.createElement('button');
+    addBtn.type = 'button';
+    addBtn.className = 'subj-btn subj-add-btn';
+    addBtn.textContent = quickAddOpen ? '× بستن' : '+ افزودن درس';
+    addBtn.onclick = function() {
+      quickAddOpen = !quickAddOpen;
+      document.getElementById('quick-add-form').classList.toggle('hidden', !quickAddOpen);
+      renderSubjectPicker();
+      if (quickAddOpen) document.getElementById('quick-add-name').focus();
+    };
+    wrap.appendChild(addBtn);
+  }
+
+  function renderColorDots(containerId, selectedHex, onPick) {
+    var box = document.getElementById(containerId);
+    box.textContent = '';
+    PALETTE.forEach(function(hex) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'color-dot' + (selectedHex === hex ? ' selected' : '');
+      b.style.background = hex;
+      b.setAttribute('aria-label', hex);
+      b.onclick = function() { onPick(hex); };
+      box.appendChild(b);
+    });
+  }
+
+  function renderDailySidebar() {
+    var tk = dateKey();
+    var todaySessions = state.sessions.filter(function(s) { return dateKey(s.endedAt) === tk; });
+    var todaySec = todaySessions.reduce(function(acc, s) { return acc + s.durationSeconds; }, 0);
+    var goalSec = state.settings.dailyGoalMinutes * 60;
+    var pct = goalSec > 0 ? Math.min(100, Math.round((todaySec / goalSec) * 100)) : 0;
+    var rem = Math.max(0, goalSec - todaySec);
+
+    document.getElementById('side-goal-pct').textContent = pct + '%';
+    var bar = document.getElementById('side-goal-bar');
+    bar.style.width = pct + '%';
+    bar.style.background = pct >= 100 ? '#65A375' : '#D99B4E';
+    document.getElementById('side-goal-done').textContent = fmtDur(todaySec) + ' ثبت شده';
+    document.getElementById('side-goal-target').textContent = 'هدف: ' + fmtDur(goalSec);
+    document.getElementById('side-goal-msg').textContent = pct >= 100
+      ? 'هدف روزانه امروز تکمیل شد؛ عالی پیش رفتی.'
+      : (fmtDur(rem) + ' تا رسیدن به هدف امروز باقی مانده است.');
+
+    var tb = document.getElementById('side-today-subjects');
+    tb.textContent = '';
+    var map = {};
+    todaySessions.forEach(function(s) { map[s.subjectId] = (map[s.subjectId] || 0) + s.durationSeconds; });
+    var ids = Object.keys(map).sort(function(a, b) { return map[b] - map[a]; });
+    if (ids.length > 0) {
+      var head = document.createElement('div');
+      head.className = 'muted'; head.style.marginBottom = '10px'; head.textContent = 'تفکیک مطالعه امروز';
+      tb.appendChild(head);
+      ids.forEach(function(id) {
+        var s = getSubj(id), sec = map[id], sh = todaySec > 0 ? Math.round((sec / todaySec) * 100) : 0;
+        var row = document.createElement('div'); row.className = 'row-between'; row.style.marginBottom = '8px'; row.style.fontSize = '0.78rem';
+        var left = document.createElement('span'); left.className = 'row'; left.style.gap = '7px';
+        var sw = document.createElement('span'); sw.className = 'swatch'; sw.style.background = s.color;
+        left.appendChild(sw); left.appendChild(document.createTextNode(s.name));
+        var right = document.createElement('span'); right.className = 'muted mono'; right.textContent = fmtDur(sec) + ' · ' + sh + '%';
+        row.appendChild(left); row.appendChild(right); tb.appendChild(row);
+      });
+      tb.classList.remove('hidden');
+    } else {
+      tb.classList.add('hidden');
+    }
+
+    var rec = document.getElementById('side-recent');
+    rec.textContent = '';
+    if (state.sessions.length === 0) {
+      var em = document.createElement('p'); em.className = 'muted'; em.style.margin = '0';
+      em.textContent = 'هنوز جلسه‌ای ثبت نشده است. با دکمه «شروع» اولین مطالعه را ثبت کن.';
+      rec.appendChild(em);
+    } else {
+      state.sessions.slice(0, 4).forEach(function(s) {
+        var sj = getSubj(s.subjectId);
+        var item = document.createElement('div'); item.className = 'recent-item';
+        var l = document.createElement('div');
+        var nm = document.createElement('div'); nm.style.fontSize = '0.88rem'; nm.textContent = sj.name;
+        var meta = document.createElement('div'); meta.className = 'muted'; meta.style.marginTop = '2px';
+        meta.textContent = (s.mode === 'pomodoro' ? 'تایمر' : 'کرنومتر') + ' · ' + fmtSessionDate(s.endedAt);
+        l.appendChild(nm); l.appendChild(meta);
+        if (s.note) {
+          var nt = document.createElement('div'); nt.className = 'muted'; nt.style.marginTop = '3px'; nt.textContent = s.note;
+          l.appendChild(nt);
+        }
+        var dur = document.createElement('span'); dur.className = 'mono'; dur.style.fontSize = '0.78rem'; dur.style.whiteSpace = 'nowrap'; dur.textContent = fmtDur(s.durationSeconds);
+        item.appendChild(l); item.appendChild(dur); rec.appendChild(item);
+      });
+    }
+  }
+
+  function renderReport() {
+    var filterSel = document.getElementById('report-filter');
+    filterSel.textContent = '';
+    var oa = document.createElement('option'); oa.value = 'all'; oa.textContent = 'همه درس‌ها'; filterSel.appendChild(oa);
+    state.subjects.forEach(function(s) {
+      var o = document.createElement('option'); o.value = s.id; o.textContent = s.name; filterSel.appendChild(o);
+    });
+    if (filterSubject !== 'all' && !state.subjects.some(function(s) { return s.id === filterSubject; })) filterSubject = 'all';
+    filterSel.value = filterSubject;
+
+    var manualSubjSel = document.getElementById('man-subject');
+    manualSubjSel.textContent = '';
+    state.subjects.forEach(function(s) {
+      var o = document.createElement('option'); o.value = s.id; o.textContent = s.name; manualSubjSel.appendChild(o);
+    });
+
+    var days = [];
+    var wd = new Intl.DateTimeFormat('fa-IR', { weekday: 'short' });
+    var today = new Date(); today.setHours(12, 0, 0, 0);
+    for (var i = 6; i >= 0; i--) {
+      var d = new Date(today); d.setDate(today.getDate() - i);
+      days.push({ key: dateKey(d), label: i === 0 ? 'امروز' : wd.format(d), sec: 0 });
+    }
+    var dayMap = {}; days.forEach(function(x) { dayMap[x.key] = x; });
+    var tk = dateKey();
+    var filtered = state.sessions.filter(function(s) { return filterSubject === 'all' || s.subjectId === filterSubject; });
+    var todaySec = 0, weekSec = 0, weekCount = 0, bySubj = {};
+    filtered.forEach(function(s) {
+      var k = dateKey(s.endedAt);
+      if (k === tk) todaySec += s.durationSeconds;
+      if (dayMap[k]) {
+        dayMap[k].sec += s.durationSeconds;
+        weekSec += s.durationSeconds;
+        weekCount++;
+        bySubj[s.subjectId] = (bySubj[s.subjectId] || 0) + s.durationSeconds;
+      }
+    });
+
+    var kpiBox = document.getElementById('report-kpis');
+    kpiBox.textContent = '';
+    [
+      ['مطالعه امروز', fmtDur(todaySec)],
+      ['مجموع ۷ روز', fmtDur(weekSec)],
+      ['میانگین روزانه', fmtDur(weekSec / 7)],
+      ['جلسات هفته', String(weekCount)]
+    ].forEach(function(pair) {
+      var d = document.createElement('div'); d.className = 'kpi';
+      var l = document.createElement('div'); l.className = 'kpi-label'; l.textContent = pair[0];
+      var v = document.createElement('div'); v.className = 'kpi-val mono'; v.textContent = pair[1];
+      d.appendChild(l); d.appendChild(v); kpiBox.appendChild(d);
+    });
+
+    var goalSec = state.settings.dailyGoalMinutes * 60;
+    var maxSec = Math.max(goalSec, 3600);
+    days.forEach(function(x) { if (x.sec > maxSec) maxSec = x.sec; });
+    var ns = 'http://www.w3.org/2000/svg';
+    var svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 600 235');
+    svg.style.width = '100%'; svg.style.height = '230px';
+    var baseLine = document.createElementNS(ns, 'line');
+    baseLine.setAttribute('x1', '20'); baseLine.setAttribute('x2', '580'); baseLine.setAttribute('y1', '198'); baseLine.setAttribute('y2', '198');
+    baseLine.setAttribute('stroke', '#252C38'); svg.appendChild(baseLine);
+
+    var topPad = 24, ch = 174;
+    var gy = topPad + ch * (1 - goalSec / maxSec);
+    var gl = document.createElementNS(ns, 'line');
+    gl.setAttribute('x1', '20'); gl.setAttribute('x2', '580'); gl.setAttribute('y1', gy); gl.setAttribute('y2', gy);
+    gl.setAttribute('stroke', '#5BA8A0'); gl.setAttribute('stroke-dasharray', '5 5'); gl.setAttribute('stroke-opacity', '0.7');
+    svg.appendChild(gl);
+    var gt = document.createElementNS(ns, 'text');
+    gt.setAttribute('x', '24'); gt.setAttribute('y', Math.max(14, gy - 6)); gt.setAttribute('fill', '#5BA8A0'); gt.setAttribute('font-size', '11');
+    gt.textContent = 'هدف: ' + fmtCompact(goalSec); svg.appendChild(gt);
+
+    days.forEach(function(day, idx) {
+      var slot = 540 / 7, bw = 44, x = 30 + idx * slot + (slot - bw) / 2;
+      var bh = day.sec > 0 ? Math.max(6, (day.sec / maxSec) * ch) : 2;
+      var y = topPad + ch - bh;
+      var g = document.createElementNS(ns, 'g'); g.style.cursor = 'pointer';
+      var r = document.createElementNS(ns, 'rect');
+      r.setAttribute('x', x); r.setAttribute('y', y); r.setAttribute('width', bw); r.setAttribute('height', bh); r.setAttribute('rx', '6');
+      r.setAttribute('fill', day.sec >= goalSec ? '#65A375' : (day.sec > 0 ? '#D99B4E' : '#212936'));
+      g.appendChild(r);
+      if (day.sec > 0) {
+        var vt = document.createElementNS(ns, 'text');
+        vt.setAttribute('x', x + bw / 2); vt.setAttribute('y', Math.max(14, y - 6));
+        vt.setAttribute('text-anchor', 'middle'); vt.setAttribute('fill', '#8B95A5'); vt.setAttribute('font-size', '11');
+        vt.textContent = fmtCompact(day.sec); g.appendChild(vt);
+      }
+      var lt = document.createElementNS(ns, 'text');
+      lt.setAttribute('x', x + bw / 2); lt.setAttribute('y', '220');
+      lt.setAttribute('text-anchor', 'middle'); lt.setAttribute('fill', day.key === tk ? '#E6EDF3' : '#8B95A5'); lt.setAttribute('font-size', '12');
+      lt.textContent = day.label; g.appendChild(lt);
+      g.onmouseenter = function() {
+        hoveredDayKey = day.key;
+        document.getElementById('chart-hover-info').textContent = day.label + ' — ' + fmtDur(day.sec);
+      };
+      g.onclick = function() {
+        document.getElementById('chart-hover-info').textContent = day.label + ' — ' + fmtDur(day.sec);
+      };
+      svg.appendChild(g);
+    });
+    var cw = document.getElementById('weekly-chart'); cw.textContent = ''; cw.appendChild(svg);
+
+    var bd = document.getElementById('subject-breakdown'); bd.textContent = '';
+    var ids = Object.keys(bySubj).sort(function(a, b) { return bySubj[b] - bySubj[a]; });
+    if (ids.length === 0) {
+      var m = document.createElement('div'); m.className = 'muted'; m.textContent = 'هنوز جلسه‌ای در این بازه ثبت نشده است.';
+      bd.appendChild(m);
+    } else {
+      ids.forEach(function(id) {
+        var s = getSubj(id), sec = bySubj[id], pct = weekSec > 0 ? Math.round((sec / weekSec) * 100) : 0;
+        var wrap = document.createElement('div');
+        var top = document.createElement('div'); top.className = 'row-between'; top.style.marginBottom = '6px'; top.style.fontSize = '0.8rem';
+        var nm = document.createElement('span'); nm.textContent = s.name;
+        var vl = document.createElement('span'); vl.className = 'muted mono'; vl.textContent = fmtDur(sec) + ' · ' + pct + '%';
+        top.appendChild(nm); top.appendChild(vl);
+        var trk = document.createElement('div'); trk.className = 'bar-track';
+        var fl = document.createElement('div'); fl.className = 'bar-fill'; fl.style.width = pct + '%'; fl.style.background = s.color;
+        trk.appendChild(fl); wrap.appendChild(top); wrap.appendChild(trk); bd.appendChild(wrap);
+      });
+    }
+
+    document.getElementById('history-count').textContent = filtered.length + ' جلسه ثبت شده';
+
+    // Desktop table
+    var tb = document.getElementById('history-body'); tb.textContent = '';
+    // Mobile cards
+    var mc = document.getElementById('history-mobile'); mc.textContent = '';
+
+    if (filtered.length === 0) {
+      var tr0 = document.createElement('tr'), td0 = document.createElement('td');
+      td0.colSpan = 6; td0.className = 'muted'; td0.style.textAlign = 'center'; td0.style.padding = '28px';
+      td0.textContent = 'هنوز جلسه‌ای برای نمایش وجود ندارد.'; tr0.appendChild(td0); tb.appendChild(tr0);
+
+      var em = document.createElement('div'); em.className = 'muted'; em.style.textAlign = 'center'; em.style.padding = '24px 0';
+      em.textContent = 'هنوز جلسه‌ای برای نمایش وجود ندارد.'; mc.appendChild(em);
+      return;
+    }
+
+    filtered.slice(0, 80).forEach(function(s) {
+      var sj = getSubj(s.subjectId);
+      var isConf = confirmDelSessId === s.id;
+
+      // Table row
+      var tr = document.createElement('tr');
+      var c1 = document.createElement('td'); c1.className = 'mono muted'; c1.textContent = fmtSessionDate(s.endedAt);
+      var c2 = document.createElement('td'); c2.textContent = sj.name;
+      var c3 = document.createElement('td'); c3.className = 'muted'; c3.textContent = s.mode === 'pomodoro' ? 'تایمر' : 'کرنومتر';
+      var c4 = document.createElement('td'); c4.className = 'mono'; c4.textContent = fmtDur(s.durationSeconds);
+      var c5 = document.createElement('td'); c5.className = 'muted'; c5.textContent = s.note || '—';
+      var c6 = document.createElement('td'); c6.style.textAlign = 'left';
+      if (isConf) {
+        var bYes = document.createElement('button'); bYes.className = 'btn btn-danger btn-sm'; bYes.textContent = 'تایید حذف';
+        bYes.onclick = function() { state.sessions = state.sessions.filter(function(x) { return x.id !== s.id; }); confirmDelSessId = null; persist(); renderAll(); showToast('جلسه حذف شد.'); };
+        var bNo = document.createElement('button'); bNo.className = 'btn btn-ghost btn-sm'; bNo.textContent = 'انصراف';
+        bNo.onclick = function() { confirmDelSessId = null; renderReport(); };
+        c6.appendChild(bYes); c6.appendChild(document.createTextNode(' ')); c6.appendChild(bNo);
+      } else {
+        var bDel = document.createElement('button'); bDel.className = 'btn btn-danger btn-sm'; bDel.textContent = 'حذف';
+        bDel.onclick = function() { confirmDelSessId = s.id; renderReport(); };
+        c6.appendChild(bDel);
+      }
+      tr.appendChild(c1); tr.appendChild(c2); tr.appendChild(c3); tr.appendChild(c4); tr.appendChild(c5); tr.appendChild(c6);
+      tb.appendChild(tr);
+
+      // Mobile card
+      var card = document.createElement('div'); card.className = 'session-card';
+      var top = document.createElement('div'); top.className = 'row-between';
+      var tl = document.createElement('div');
+      var tnm = document.createElement('div'); tnm.style.fontWeight = '600'; tnm.style.fontSize = '0.9rem'; tnm.textContent = sj.name;
+      var tm = document.createElement('div'); tm.className = 'muted mono'; tm.textContent = (s.mode === 'pomodoro' ? 'تایمر' : 'کرنومتر') + ' · ' + fmtSessionDate(s.endedAt);
+      tl.appendChild(tnm); tl.appendChild(tm);
+      var tdur = document.createElement('span'); tdur.className = 'mono'; tdur.style.color = '#D99B4E'; tdur.style.fontSize = '0.82rem'; tdur.textContent = fmtDur(s.durationSeconds);
+      top.appendChild(tl); top.appendChild(tdur);
+      var bot = document.createElement('div'); bot.className = 'row-between';
+      var nt = document.createElement('span'); nt.className = 'muted'; nt.textContent = s.note || 'بدون یادداشت';
+      var act = document.createElement('div'); act.className = 'row'; act.style.gap = '6px';
+      if (isConf) {
+        var my = document.createElement('button'); my.className = 'btn btn-danger btn-sm'; my.textContent = 'تایید';
+        my.onclick = function() { state.sessions = state.sessions.filter(function(x) { return x.id !== s.id; }); confirmDelSessId = null; persist(); renderAll(); showToast('جلسه حذف شد.'); };
+        var mn = document.createElement('button'); mn.className = 'btn btn-ghost btn-sm'; mn.textContent = 'انصراف';
+        mn.onclick = function() { confirmDelSessId = null; renderReport(); };
+        act.appendChild(my); act.appendChild(mn);
+      } else {
+        var md = document.createElement('button'); md.className = 'btn btn-danger btn-sm'; md.textContent = 'حذف';
+        md.onclick = function() { confirmDelSessId = s.id; renderReport(); };
+        act.appendChild(md);
+      }
+      bot.appendChild(nt); bot.appendChild(act);
+      card.appendChild(top); card.appendChild(bot); mc.appendChild(card);
+    });
+  }
+
+  function renderSettings() {
+    var list = document.getElementById('settings-subjects-list');
+    list.textContent = '';
+    state.subjects.forEach(function(s) {
+      var cnt = state.sessions.filter(function(x) { return x.subjectId === s.id; }).length;
+      if (editingSubjId === s.id) {
+        var editWrap = document.createElement('div'); editWrap.className = 'setting-row'; editWrap.style.flexDirection = 'column'; editWrap.style.alignItems = 'stretch';
+        var r1 = document.createElement('div'); r1.className = 'row';
+        var inp = document.createElement('input'); inp.type = 'text'; inp.className = 'input'; inp.style.flex = '1'; inp.value = s.name;
+        var bSave = document.createElement('button'); bSave.className = 'btn btn-primary btn-sm'; bSave.textContent = 'ذخیره';
+        bSave.onclick = function() {
+          var v = inp.value.trim(); if (!v) return;
+          s.name = v; s.color = editingSubjColor; editingSubjId = null;
+          persist(); renderAll(); showToast('تغییرات درس ذخیره شد.');
+        };
+        var bCancel = document.createElement('button'); bCancel.className = 'btn btn-ghost btn-sm'; bCancel.textContent = 'انصراف';
+        bCancel.onclick = function() { editingSubjId = null; renderSettings(); };
+        r1.appendChild(inp); r1.appendChild(bSave); r1.appendChild(bCancel);
+        var dots = document.createElement('div'); dots.className = 'row'; dots.style.gap = '7px';
+        PALETTE.forEach(function(hex) {
+          var d = document.createElement('button'); d.type = 'button'; d.className = 'color-dot' + (editingSubjColor === hex ? ' selected' : '');
+          d.style.background = hex; d.onclick = function() { editingSubjColor = hex; renderSettings(); };
+          dots.appendChild(d);
+        });
+        editWrap.appendChild(r1); editWrap.appendChild(dots); list.appendChild(editWrap);
+        return;
+      }
+
+      var row = document.createElement('div'); row.className = 'setting-row';
+      var left = document.createElement('div'); left.className = 'row';
+      var sw = document.createElement('span'); sw.className = 'swatch'; sw.style.background = s.color;
+      var info = document.createElement('div');
+      var nm = document.createElement('div'); nm.style.fontWeight = '500'; nm.style.fontSize = '0.9rem'; nm.textContent = s.name;
+      var ct = document.createElement('div'); ct.className = 'muted'; ct.textContent = cnt + ' جلسه ثبت شده';
+      info.appendChild(nm); info.appendChild(ct);
+      left.appendChild(sw); left.appendChild(info);
+
+      var acts = document.createElement('div'); acts.className = 'row'; acts.style.gap = '6px';
+      if (confirmDelSubjId === s.id) {
+        var dy = document.createElement('button'); dy.className = 'btn btn-danger btn-sm'; dy.textContent = 'تایید حذف';
+        dy.onclick = function() {
+          if (state.subjects.length <= 1) return;
+          state.subjects = state.subjects.filter(function(x) { return x.id !== s.id; });
+          if (activeSubjectId === s.id) activeSubjectId = state.subjects[0].id;
+          confirmDelSubjId = null; persist(); renderAll(); showToast('درس حذف شد.');
+        };
+        var dn = document.createElement('button'); dn.className = 'btn btn-ghost btn-sm'; dn.textContent = 'انصراف';
+        dn.onclick = function() { confirmDelSubjId = null; renderSettings(); };
+        acts.appendChild(dy); acts.appendChild(dn);
+      } else {
+        var ed = document.createElement('button'); ed.className = 'btn btn-sm'; ed.textContent = 'ویرایش';
+        ed.onclick = function() { editingSubjId = s.id; editingSubjColor = s.color; renderSettings(); };
+        acts.appendChild(ed);
+        if (state.subjects.length > 1) {
+          var dl = document.createElement('button'); dl.className = 'btn btn-danger btn-sm'; dl.textContent = 'حذف';
+          dl.onclick = function() { confirmDelSubjId = s.id; renderSettings(); };
+          acts.appendChild(dl);
+        }
+      }
+      row.appendChild(left); row.appendChild(acts); list.appendChild(row);
+    });
+
+    document.getElementById('set-goal-range').value = state.settings.dailyGoalMinutes;
+    document.getElementById('set-goal-val').textContent = fmtDur(state.settings.dailyGoalMinutes * 60);
+    document.getElementById('set-focus').value = state.settings.focusMinutes;
+    document.getElementById('set-short').value = state.settings.shortBreakMinutes;
+    document.getElementById('set-long').value = state.settings.longBreakMinutes;
+    document.getElementById('set-interval').value = state.settings.longBreakInterval;
+    document.getElementById('set-chime').checked = state.settings.chimeEnabled;
+    document.getElementById('set-autoswitch').checked = state.settings.autoSwitchPhase;
+    document.getElementById('set-tabtitle').checked = state.settings.updateTabTitle;
+    document.getElementById('sound-vol').value = state.settings.ambientVolume;
+
+    var gp = document.getElementById('goal-presets'); gp.textContent = '';
+    GOAL_PRESETS.forEach(function(m) {
+      var b = document.createElement('button'); b.type = 'button';
+      b.className = 'dur-btn' + (state.settings.dailyGoalMinutes === m ? ' active' : '');
+      b.textContent = (m / 60) + ' ساعت';
+      b.onclick = function() { state.settings.dailyGoalMinutes = m; persist(); renderAll(); };
+      gp.appendChild(b);
+    });
+
+    var fp = document.getElementById('settings-dur-presets'); fp.textContent = '';
+    QUICK_DURS.forEach(function(m) {
+      var b = document.createElement('button'); b.type = 'button';
+      b.className = 'dur-btn' + (state.settings.focusMinutes === m ? ' active' : '');
+      b.textContent = m === 60 ? '۱ ساعت' : (m + ' دقیقه');
+      b.onclick = function() { state.settings.focusMinutes = m; persist(); renderAll(); };
+      fp.appendChild(b);
+    });
+
+    var totalSec = state.sessions.reduce(function(sum, x) { return sum + x.durationSeconds; }, 0);
+    document.getElementById('backup-stats').textContent = state.sessions.length + ' جلسه ذخیره شده · مجموع ' + fmtDur(totalSec);
+
+    var clearArea = document.getElementById('clear-area'); clearArea.textContent = '';
+    if (confirmClearAll) {
+      var cy = document.createElement('button'); cy.className = 'btn btn-danger btn-sm'; cy.textContent = 'بله، همه پاک شود';
+      cy.onclick = function() { state.sessions = []; confirmClearAll = false; persist(); renderAll(); showToast('تاریخچه پاک شد.'); };
+      var cn = document.createElement('button'); cn.className = 'btn btn-ghost btn-sm'; cn.textContent = 'انصراف';
+      cn.onclick = function() { confirmClearAll = false; renderSettings(); };
+      clearArea.appendChild(cy); clearArea.appendChild(cn);
+    } else {
+      var cb = document.createElement('button'); cb.className = 'btn btn-danger btn-sm'; cb.textContent = 'پاک‌سازی سوابق';
+      cb.disabled = state.sessions.length === 0;
+      cb.onclick = function() { confirmClearAll = true; renderSettings(); };
+      clearArea.appendChild(cb);
+    }
+  }
+
+  function renderAll() {
+    renderTimerControls();
+    renderSubjectPicker();
+    renderClock();
+    renderDailySidebar();
+    renderReport();
+    renderSettings();
+    renderColorDots('quick-add-colors', quickAddColor, function(h) { quickAddColor = h; renderAll(); });
+    renderColorDots('settings-add-colors', settingsNewColor, function(h) { settingsNewColor = h; renderAll(); });
+  }
+
+  function downloadFile(filename, content, mime) {
+    var blob = new Blob([content], { type: mime });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+  }
+
+  function exportCleanOfflineHtml() {
+    var jsonStr = JSON.stringify({
+      version: 1,
+      subjects: state.subjects,
+      sessions: state.sessions,
+      settings: state.settings,
+      exportedAt: new Date().toISOString()
+    }).split('<').join(String.fromCharCode(92) + 'u003c')
+      .split('>').join(String.fromCharCode(92) + 'u003e')
+      .split('&').join(String.fromCharCode(92) + 'u0026');
+
+    var startIdx = PRISTINE_DOC.indexOf(DATA_START);
+    var endIdx = startIdx >= 0 ? PRISTINE_DOC.indexOf(DATA_END, startIdx + DATA_START.length) : -1;
+    var outHtml = PRISTINE_DOC;
+    if (startIdx >= 0 && endIdx > startIdx) {
+      outHtml = PRISTINE_DOC.slice(0, startIdx + DATA_START.length) + jsonStr + PRISTINE_DOC.slice(endIdx);
+    }
+    downloadFile('shabkhan-offline-' + dateKey() + '.html', outHtml, 'text/html;charset=utf-8');
+    showToast('فایل آفلاین HTML به‌روز دانلود شد.');
+  }
+
+  function switchTab(tab) {
+    activeTab = tab;
+    document.querySelectorAll('.nav-btn').forEach(function(b) {
+      b.classList.toggle('active', b.getAttribute('data-tab') === tab);
+    });
+    document.getElementById('view-timer').classList.toggle('hidden', tab !== 'timer');
+    document.getElementById('view-report').classList.toggle('hidden', tab !== 'report');
+    document.getElementById('view-settings').classList.toggle('hidden', tab !== 'settings');
+    if (tab === 'report') renderReport();
+    if (tab === 'settings') renderSettings();
+  }
+
+  function toggleRun() {
+    if (running) {
+      elapsedBaseMs += Date.now() - startTs;
+      running = false;
+      if (tickHandle) { clearInterval(tickHandle); tickHandle = null; }
+    } else {
+      startTs = Date.now();
+      running = true;
+      tickHandle = setInterval(renderClock, 200);
+    }
+    renderClock();
+  }
+
+  function resetTimer() {
+    running = false;
+    if (tickHandle) { clearInterval(tickHandle); tickHandle = null; }
+    elapsedBaseMs = 0;
+    renderClock();
+  }
+
+  function setCustomFocusMinutes(mins) {
+    var clamped = Math.round(clamp(mins, 1, 240, 25));
+    resetTimer();
+    mode = 'pomodoro';
+    phase = 'focus';
+    state.settings.focusMinutes = clamped;
+    persist();
+    renderTimerControls();
+    renderClock();
+    renderSettings();
+    showToast(clamped === 60 ? 'زمان مطالعه روی ۱ ساعت تنظیم شد.' : ('زمان مطالعه روی ' + clamped + ' دقیقه تنظیم شد.'));
+  }
+
+  // ---- Wire Events ----
+  document.querySelectorAll('.nav-btn').forEach(function(b) {
+    b.onclick = function() { switchTab(b.getAttribute('data-tab')); };
+  });
+  document.getElementById('brand-btn').onclick = function() { switchTab('timer'); };
+  document.getElementById('side-go-report').onclick = function() { switchTab('report'); };
+  document.getElementById('btn-export-top').onclick = exportCleanOfflineHtml;
+  document.getElementById('btn-export-html-set').onclick = exportCleanOfflineHtml;
+
+  document.querySelectorAll('[data-mode]').forEach(function(b) {
+    b.onclick = function() {
+      resetTimer();
+      mode = b.getAttribute('data-mode');
+      renderTimerControls(); renderClock();
+    };
+  });
+  document.querySelectorAll('[data-phase]').forEach(function(b) {
+    b.onclick = function() {
+      resetTimer();
+      phase = b.getAttribute('data-phase');
+      renderTimerControls(); renderClock();
+    };
+  });
+  document.querySelectorAll('.dur-btn').forEach(function(b) {
+    var m = b.getAttribute('data-mins');
+    if (m) b.onclick = function() { setCustomFocusMinutes(Number(m)); };
+  });
+  document.getElementById('custom-dur-form').onsubmit = function(e) {
+    e.preventDefault();
+    setCustomFocusMinutes(Number(document.getElementById('custom-min-input').value));
+  };
+
+  document.getElementById('quick-add-form').onsubmit = function(e) {
+    e.preventDefault();
+    var inp = document.getElementById('quick-add-name');
+    var name = inp.value.trim(); if (!name) return;
+    var ns = { id: makeId('subj'), name: name, color: quickAddColor };
+    state.subjects.push(ns);
+    activeSubjectId = ns.id;
+    inp.value = '';
+    quickAddOpen = false;
+    document.getElementById('quick-add-form').classList.add('hidden');
+    persist(); renderAll(); showToast('درس «' + name + '» اضافه شد.');
+  };
+
+  document.getElementById('btn-toggle').onclick = toggleRun;
+  document.getElementById('fs-toggle').onclick = toggleRun;
+  document.getElementById('btn-reset').onclick = resetTimer;
+  document.getElementById('fs-reset').onclick = resetTimer;
+  document.getElementById('btn-save').onclick = function() {
+    var sec = elapsedMs() / 1000;
+    if (sec < 5) { showToast('برای ثبت جلسه، حداقل ۵ ثانیه زمان لازم است.'); return; }
+    resetTimer(); addSession(sec, mode); renderClock();
+  };
+  document.getElementById('btn-skip').onclick = function() {
+    resetTimer();
+    if (phase === 'focus') {
+      phase = ((roundsToday() + 1) % state.settings.longBreakInterval === 0) ? 'longBreak' : 'shortBreak';
+    } else {
+      phase = 'focus';
+    }
+    renderTimerControls(); renderClock();
+  };
+  document.getElementById('btn-fs').onclick = function() {
+    isFullscreen = true;
+    document.getElementById('focus-overlay').classList.remove('hidden');
+    renderClock();
+  };
+  document.getElementById('fs-exit').onclick = function() {
+    isFullscreen = false;
+    document.getElementById('focus-overlay').classList.add('hidden');
+  };
+
+  document.querySelectorAll('[data-sound]').forEach(function(b) {
+    b.onclick = function() {
+      var sound = b.getAttribute('data-sound');
+      state.settings.ambientSound = sound;
+      setAmbient(sound);
+      persist();
+      renderTimerControls();
+    };
+  });
+  document.getElementById('sound-vol').oninput = function(e) {
+    var v = clamp(e.target.value, 0, 1, 0.45);
+    state.settings.ambientVolume = v;
+    if (activeSound !== 'off' && ambGain && audioCtx) {
+      ambGain.gain.setTargetAtTime(scaledVol(activeSound, v), audioCtx.currentTime, 0.08);
+    }
+    persist();
+  };
+  document.getElementById('btn-test-chime').onclick = playChime;
+
+  document.getElementById('report-filter').onchange = function(e) {
+    filterSubject = e.target.value; renderReport();
+  };
+  document.getElementById('btn-toggle-manual').onclick = function() {
+    showManualForm = !showManualForm;
+    document.getElementById('manual-form').classList.toggle('hidden', !showManualForm);
+    document.getElementById('btn-toggle-manual').textContent = showManualForm ? 'بستن فرم' : '+ افزودن دستی جلسه';
+  };
+  document.getElementById('man-date').value = dateKey();
+  document.getElementById('manual-form').onsubmit = function(e) {
+    e.preventDefault();
+    var mins = Math.round(clamp(document.getElementById('man-minutes').value, 1, 720, 30));
+    var dk = document.getElementById('man-date').value || dateKey();
+    var parts = dk.split('-').map(Number);
+    var endD = new Date(parts[0], (parts[1] || 1) - 1, parts[2] || 1, 20, 0, 0);
+    var secs = mins * 60;
+    state.sessions.unshift({
+      id: makeId('sess'),
+      subjectId: document.getElementById('man-subject').value || state.subjects[0].id,
+      mode: document.getElementById('man-mode').value === 'pomodoro' ? 'pomodoro' : 'stopwatch',
+      startedAt: new Date(endD.getTime() - secs * 1000).toISOString(),
+      endedAt: endD.toISOString(),
+      durationSeconds: secs,
+      note: document.getElementById('man-note').value.trim() || undefined
+    });
+    state.sessions.sort(function(a, b) { return Date.parse(b.endedAt) - Date.parse(a.endedAt); });
+    document.getElementById('man-note').value = '';
+    showManualForm = false;
+    document.getElementById('manual-form').classList.add('hidden');
+    document.getElementById('btn-toggle-manual').textContent = '+ افزودن دستی جلسه';
+    persist(); renderAll(); showToast('جلسه دستی ثبت شد.');
+  };
+
+  document.getElementById('settings-add-subj-form').onsubmit = function(e) {
+    e.preventDefault();
+    var inp = document.getElementById('settings-add-subj-name');
+    var name = inp.value.trim(); if (!name) return;
+    state.subjects.push({ id: makeId('subj'), name: name, color: settingsNewColor });
+    inp.value = ''; persist(); renderAll(); showToast('درس «' + name + '» اضافه شد.');
+  };
+
+  document.getElementById('set-goal-range').oninput = function(e) {
+    state.settings.dailyGoalMinutes = Math.round(clamp(e.target.value, 30, 720, 240));
+    persist(); renderDailySidebar(); renderSettings();
+  };
+  ['set-focus', 'set-short', 'set-long', 'set-interval', 'set-chime', 'set-autoswitch', 'set-tabtitle'].forEach(function(id) {
+    document.getElementById(id).onchange = function() {
+      state.settings.focusMinutes = Math.round(clamp(document.getElementById('set-focus').value, 1, 240, 25));
+      state.settings.shortBreakMinutes = Math.round(clamp(document.getElementById('set-short').value, 1, 60, 5));
+      state.settings.longBreakMinutes = Math.round(clamp(document.getElementById('set-long').value, 1, 90, 15));
+      state.settings.longBreakInterval = Math.round(clamp(document.getElementById('set-interval').value, 2, 10, 4));
+      state.settings.chimeEnabled = document.getElementById('set-chime').checked;
+      state.settings.autoSwitchPhase = document.getElementById('set-autoswitch').checked;
+      state.settings.updateTabTitle = document.getElementById('set-tabtitle').checked;
+      persist(); renderAll();
+    };
+  });
+
+  document.getElementById('btn-export-json').onclick = function() {
+    downloadFile('shabkhan-backup-' + dateKey() + '.json', JSON.stringify(state, null, 2), 'application/json;charset=utf-8');
+    showToast('پشتیبان JSON دانلود شد.');
+  };
+  document.getElementById('input-import-json').onchange = function(e) {
+    var file = e.target.files[0]; if (!file) return;
+    var r = new FileReader();
+    r.onload = function() {
+      try {
+        var p = JSON.parse(String(r.result));
+        if (p && Array.isArray(p.subjects) && Array.isArray(p.sessions)) {
+          state.subjects = p.subjects.length ? p.subjects : state.subjects;
+          state.sessions = p.sessions;
+          state.settings = normSettings(p.settings);
+          activeSubjectId = state.subjects[0].id;
+          persist(); renderAll(); showToast('پشتیبان JSON بازیابی شد (' + state.sessions.length + ' جلسه).');
+        } else { showToast('ساختار فایل پشتیبان معتبر نیست.'); }
+      } catch (err) { showToast('خواندن فایل JSON ممکن نشد.'); }
+    };
+    r.readAsText(file);
+    e.target.value = '';
+  };
+
+  window.addEventListener('keydown', function(e) {
+    var tag = e.target && e.target.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (e.code === 'Escape' && isFullscreen) {
+      isFullscreen = false;
+      document.getElementById('focus-overlay').classList.add('hidden');
+      return;
+    }
+    if (activeTab !== 'timer' && !isFullscreen) return;
+    if (e.code === 'Space') { e.preventDefault(); toggleRun(); }
+    if (e.key === 'r' || e.key === 'R') { resetTimer(); }
+  });
+
+  renderAll();
+})();
+</script>
+</body>
+</html>
